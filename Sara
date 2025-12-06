@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Luna & Co. — Sunglasses</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <meta name="description" content="Chic, elegant, and unique sunglasses for everyone — multiple styles, colors and side views.">
+
+  <style>
+    /* ========== Variables ========== */
+    :root{
+      --bg: #fbfbfb;
+      --card: #ffffff;
+      --muted: #8b8b8b;
+      --accent: #0b1321; /* deep charcoal for text */
+      --accent-2: #bfa07a; /* warm gold accent */
+      --glass: rgba(11,19,33,0.06);
+      --radius: 12px;
+      --shadow: 0 6px 24px rgba(10,10,10,0.06);
+      --max-width: 1200px;
+    }
+
+    /* ========== Base ========== */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg, #fff 0%, var(--bg) 100%);
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:var(--accent);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+    }
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+
+    .container{
+      max-width:var(--max-width);
+      margin:0 auto;
+      padding:40px 20px;
+    }
+
+    /* ========== Header ========== */
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      padding:18px 20px;
+      background:transparent;
+    }
+
+    .brand{
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+    .brand .logo{
+      width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:grid;place-items:center;color:white;font-weight:700;font-family:"Playfair Display";
+      font-size:20px;box-shadow:var(--shadow);
+    }
+    .brand h1{font-family:"Playfair Display";font-size:18px;margin:0}
+    nav{display:flex;gap:18px;align-items:center}
+    nav a{font-weight:600; color:var(--muted); font-size:14px}
+    .cta{
+      background:var(--accent-2); color:white; padding:10px 14px; border-radius:10px; font-weight:600;
+      box-shadow: 0 8px 20px rgba(191,160,122,0.18);
+    }
+
+    /* ========== Hero ========== */
+    .hero{
+      display:grid;
+      grid-template-columns: 1fr 520px;
+      gap:40px;
+      align-items:center;
+      padding:40px 20px;
+    }
+    .hero-left h2{
+      margin:0 0 12px 0;
+      font-family:"Playfair Display";
+      font-size:40px;
+      letter-spacing:-0.6px;
+    }
+    .sub{
+      color:var(--muted); max-width:56ch; margin-bottom:22px;
+    }
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{
+      padding:12px 16px;border-radius:10px;border:1px solid rgba(11,19,33,0.06);
+      background:white;font-weight:600;
+    }
+    .btn.primary{background:var(--accent-2); color:white; border:none; box-shadow:none}
+
+    /* hero-right sample product */
+    .feature-card{
+      background:var(--card); border-radius:18px; padding:18px; box-shadow:var(--shadow);
+      display:flex;gap:16px;align-items:center;
+    }
+    .feature-card .img{
+      width:220px;height:160px;border-radius:12px;overflow:hidden;flex-shrink:0;
+      background:var(--glass);
+      display:grid;place-items:center;
+    }
+    .feature-card h3{margin:0;font-family:"Playfair Display";font-size:18px}
+    .price{font-weight:700;color:var(--accent-2)}
+
+    /* ========== Gallery ========== */
+    .gallery{
+      margin-top:28px;
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap:20px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:14px;
+      padding:14px;
+      box-shadow:var(--shadow);
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .card:hover{transform:translateY(-6px)}
+    .card .thumb{width:100%;height:220px;overflow:hidden;border-radius:10px}
+    .card h4{margin:12px 0 6px 0;font-size:16px}
+    .card p{margin:0;color:var(--muted);font-size:13px}
+    .price-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+    .swatches{display:flex;gap:6px}
+
+    /* ========== Modal / Product Viewer ========== */
+    .modal{
+      position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,8,12,0.45);z-index:60;padding:20px;
+    }
+    .modal.open{display:flex}
+    .viewer{
+      background:white;width:100%;max-width:980px;border-radius:16px;padding:18px;box-shadow:0 30px 70px rgba(10,10,10,.35);
+      display:grid;grid-template-columns: 1fr 380px;gap:18px;align-items:start;
+    }
+    .viewer-media{
+      display:flex;gap:12px;align-items:center;
+    }
+
+    /* left column: large image + side thumbnails column */
+    .main-visual{
+      flex:1;border-radius:12px; overflow:hidden; background:var(--glass); display:grid;place-items:center; position:relative;
+      height:540px;
+    }
+    .main-visual img{object-fit:cover;width:100%;height:100%}
+    .thumb-column{
+      display:flex;flex-direction:column;gap:10px; width:92px;
+    }
+    .thumb-column button{border-radius:10px;padding:0;border:none;background:transparent;cursor:pointer;overflow:hidden; height:92px;}
+    .thumb-column img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:2px solid transparent}
+    .thumb-column button.active img{border-color:var(--accent-2)}
+
+    /* right column: product meta */
+    .meta h2{font-family:"Playfair Display";margin:0 0 8px 0}
+    .meta .muted{color:var(--muted);font-size:14px;margin-bottom:12px}
+    .price-big{font-size:22px;font-weight:700;color:var(--accent-2);margin-bottom:14px}
+    .options{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .swatch{width:36px;height:36px;border-radius:8px;border:2px solid transparent;cursor:pointer;display:inline-block}
+    .swatch.selected{outline:3px solid rgba(191,160,122,0.18);transform:scale(1.04)}
+
+    .size-option{padding:8px 12px;border-radius:8px;border:1px solid rgba(11,19,33,0.06);cursor:pointer}
+    .size-option.active{background:var(--accent); color:white}
+
+    .meta .actions{display:flex;gap:12px;margin-top:10px}
+    .add-cart{padding:12px 14px;border-radius:10px;background:var(--accent);color:white;border:none;font-weight:700;cursor:pointer}
+    .buy-now{padding:12px 14px;border-radius:10px;border:1px solid rgba(11,19,33,0.06);background:white;cursor:pointer}
+
+    /* close button */
+    .close-btn{position:absolute;right:18px;top:12px;background:transparent;border:none;font-size:20px;cursor:pointer;color:var(--muted)}
+
+    /* ========== Footer ========== */
+    footer{margin-top:40px;padding:24px 20px;color:var(--muted);text-align:center}
+
+    /* ========== Responsive ========== */
+    @media (max-width:1000px){
+      .hero{grid-template-columns:1fr; padding:20px 10px}
+      .viewer{grid-template-columns: 1fr; max-height:94vh; overflow:auto}
+      .main-visual{height:420px}
+      .thumb-column{flex-direction:row;width:auto; order:2;overflow:auto}
+      .thumb-column button{height:82px;width:120px;flex:0 0 auto}
+      .viewer-media{flex-direction:column}
+    }
+    @media (max-width:520px){
+      .main-visual{height:320px}
+      .brand h1{font-size:16px}
+      .hero-left h2{font-size:26px}
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="logo">L&Co</div>
+      <div>
+        <h1>Luna & Co.</h1>
+        <div style="font-size:12px;color:var(--muted)">Timeless frames — modern silhouette</div>
+      </div>
+    </div>
+
+    <nav>
+      <a href="#collection">Collection</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a class="cta" href="#collection">Shop</a>
+      <button id="cartBtn" class="btn" aria-label="Open cart">Cart (<span id="cartCount">0</span>)</button>
+    </nav>
+  </header>
+
+  <!-- Main -->
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-left">
+        <h2>Chic frames. Elegant finishes. Crafted for everyone.</h2>
+        <p class="sub">A curated sunglasses collection blending modern minimalism with playful colorways. Choose frames, mix colors, and preview every angle — because great design should be effortless.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#collection">Explore the Collection</a>
+          <a class="btn" href="#about">Our Story</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="feature-card">
+          <div class="img">
+            <img src="https://images.unsplash.com/photo-1503342452485-86f7d47b03d9?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=7f3c79c2e2fefb24b53ce8b9f73b7252" alt="Featured sunglasses">
+          </div>
+          <div>
+            <h3>Olive Aviator</h3>
+            <div class="muted">Gold hardware · UV400 · Hand-polished</div>
+            <div class="price">€129</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collection -->
+    <section id="collection" style="margin-top:30px">
+      <div style="display:flex;justify-content:space-between;align-items:end;gap:20px;">
+        <div>
+          <h2 style="margin:0;font-family:'Playfair Display'">The Collection</h2>
+          <div style="color:var(--muted);font-size:14px;margin-top:6px">Multiple silhouettes, colors, and sizes — preview every side.</div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center">
+          <label style="color:var(--muted);font-size:13px">Sort</label>
+          <select id="sortSelect" style="padding:8px;border-radius:8px;border:1px solid rgba(11,19,33,0.06)">
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price — Low to High</option>
+            <option value="price-desc">Price — High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="gallery" class="gallery" aria-live="polite" style="margin-top:18px">
+        <!-- JS will populate product cards -->
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" style="margin-top:36px;display:flex;gap:20px;align-items:center;">
+      <div style="flex:1">
+        <h2 style="font-family:'Playfair Display';margin:0">Handcrafted with care</h2>
+        <p class="sub">We partner with artisans to craft frames from premium acetate and stainless hardware. Every pair undergoes a five-step finish and is checked for fit and clarity.</p>
+      </div>
+      <div style="width:260px;border-radius:12px;overflow:hidden">
+        <img src="https://images.unsplash.com/photo-1511810099379-5d4d6f973fa9?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=cfb3a07b41b75f5f8a401a9b1332b4be" alt="Workshop image">
+      </div>
+    </section>
+
+    <!-- Contact / subscribe -->
+    <section id="contact" style="margin-top:36px;padding:20px;border-radius:12px;background:linear-gradient(90deg,#fff,#fbfbfb);display:flex;gap:18px;align-items:center;justify-content:space-between">
+      <div>
+        <h3 style="margin:0;font-family:'Playfair Display'">Join the list</h3>
+        <div style="color:var(--muted);margin-top:6px">Early access, restocks and style drops — delivered twice a month.</div>
+      </div>
+
+      <form id="subscribeForm" style="display:flex;gap:8px">
+        <input type="email" id="email" placeholder="you@domain.com" required style="padding:12px;border-radius:10px;border:1px solid rgba(11,19,33,0.06)">
+        <button class="btn primary" type="submit">Subscribe</button>
+      </form>
+    </section>
+
+    <footer>
+      <div style="max-width:900px;margin:18px auto;color:var(--muted)">
+        © <span id="year"></span> Luna & Co. — All rights reserved · Crafted with care
+      </div>
+    </footer>
+  </main>
+
+  <!-- Modal product viewer -->
+  <div id="productModal" class="modal" role="dialog" aria-hidden="true" aria-labelledby="modalTitle">
+    <div class="viewer" role="document">
+      <button class="close-btn" id="closeModal" aria-label="Close viewer">✕</button>
+
+      <div class="viewer-media">
+        <div class="thumb-column" id="thumbs" aria-hidden="false">
+          <!-- thumbnails inserted here -->
+        </div>
+
+        <div class="main-visual" id="mainVisual">
+          <img src="" alt="Product main view" id="mainImage">
+        </div>
+      </div>
+
+      <div class="meta" style="position:relative">
+        <h2 id="modalTitle">Product name</h2>
+        <div class="muted" id="modalSubtitle">Style · Fit · Material</div>
+        <div class="price-big" id="modalPrice">€129</div>
+
+        <div style="margin-top:6px;color:var(--muted)">Pick a color</div>
+        <div class="options" id="colorOptions" style="margin-top:8px">
+          <!-- color swatches injected -->
+        </div>
+
+        <div style="margin-top:12px;color:var(--muted)">Choose a size</div>
+        <div class="options" id="sizeOptions" style="margin-top:8px">
+          <!-- size options injected -->
+        </div>
+
+        <div class="meta-desc" style="margin-top:12px;color:var(--muted);font-size:14px" id="modalDesc">
+          High quality acetate frames, UV400, includes leather case and cleaning cloth.
+        </div>
+
+        <div class="actions" style="margin-top:14px">
+          <button class="add-cart" id="addToCart">Add to Cart</button>
+          <button class="buy-now" id="buyNow">Buy Now</button>
+        </div>
+
+        <div style="margin-top:12px;color:var(--muted);font-size:13px">Preview angles: click thumbnails to change the main view.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========= Sample product data =========
+       Replace the image URLs with your product photos.
+       For each product, provide an array of image URLs (front + side views).
+    */
+    const products = [
+      {
+        id: 'p-olive-aviator',
+        name: 'Olive Aviator',
+        subtitle: 'Aviator · Medium fit',
+        desc: 'Hand-polished acetate front with gold hardware. UV400 lenses and adjustable nose pads.',
+        price: 129,
+        colors: [
+          { id: 'gold-olive', label: 'Olive / Gold', css: 'linear-gradient(180deg,#7b8b66,#5b6d4b)', swatchColor: '#6d7f54' },
+          { id: 'black-gold', label: 'Black / Gold', css: '#111111', swatchColor: '#111' },
+          { id: 'tortoise', label: 'Tortoise', css: 'linear-gradient(90deg,#b5885d,#54371f)', swatchColor: '#8a5b3b' }
+        ],
+        sizes: ['S','M','L'],
+        images: [
+          // front
+          'https://images.unsplash.com/photo-1511810099379-5d4d6f973fa9?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=cfb3a07b41b75f5f8a401a9b1332b4be',
+          // side
+          'https://images.unsplash.com/photo-1490335546604-4f6b0f5542d8?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=96f8c4c9bdc6eb0b9299e5d31a7e795a',
+          // angled
+          'https://images.unsplash.com/photo-1520975921522-0d6557c6a0f3?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=96a0b7e61f5bd22d4dbd0b6b4f3c4c64'
+        ]
+      },
+      {
+        id: 'p-round-chic',
+        name: 'Round Chic',
+        subtitle: 'Round · Small fit',
+        desc: 'Sleek round frames with refined hinges. Lightweight and flattering.',
+        price: 99,
+        colors: [
+          { id: 'matte-black', label: 'Matte Black', css: '#111', swatchColor: '#111' },
+          { id: 'champagne', label: 'Champagne', css: '#d8c4ad', swatchColor: '#d8c4ad' },
+          { id: 'sienna', label: 'Sienna', css: 'linear-gradient(90deg,#b06b42,#8b4a31)', swatchColor: '#a05d42' }
+        ],
+        sizes: ['XS','S','M'],
+        images: [
+          'https://images.unsplash.com/photo-1503341455253-b2e723bb3dbb?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=0ffd6db9b2c1e7c1b3cbd1c9f5f9a8a2',
+          'https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=2345a03d8b5e8f3b9fb0e1b3b2c2b1a7',
+          'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=3d2c3f5e5c8a3c9a1b2d3f4c5e6a7b8c'
+        ]
+      },
+      {
+        id: 'p-cat-eye',
+        name: 'Noir Cat-eye',
+        subtitle: 'Cat-eye · Bold fit',
+        desc: 'Dramatic cat-eye silhouette for confident styling. Reinforced temples.',
+        price: 139,
+        colors: [
+          { id: 'gloss-black', label: 'Gloss Black', css: '#0b0b0b', swatchColor: '#0b0b0b' },
+          { id: 'ivory', label: 'Ivory', css: '#f6efe6', swatchColor: '#f6efe6' },
+          { id: 'ruby', label: 'Ruby', css: '#9b2b2b', swatchColor: '#9b2b2b' }
+        ],
+        sizes: ['M','L','XL'],
+        images: [
+          'https://images.unsplash.com/photo-1520975921522-0d6557c6a0f3?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=96a0b7e61f5bd22d4dbd0b6b4f3c4c64',
+          'https://images.unsplash.com/photo-1511810099379-5d4d6f973fa9?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=cfb3a07b41b75f5f8a401a9b1332b4be',
+          'https://images.unsplash.com/photo-1503342452485-86f7d47b03d9?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=7f3c79c2e2fefb24b53ce8b9f73b7252'
+        ]
+      }
+    ];
+
+    /* ======== Utilities & DOM references ======== */
+    const galleryEl = document.getElementById('gallery');
+    const modal = document.getElementById('productModal');
+    const thumbsCol = document.getElementById('thumbs');
+    const mainImage = document.getElementById('mainImage');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalSubtitle = document.getElementById('modalSubtitle');
+    const modalPrice = document.getElementById('modalPrice');
+    const modalDesc = document.getElementById('modalDesc');
+    const colorOptions = document.getElementById('colorOptions');
+    const sizeOptions = document.getElementById('sizeOptions');
+    const cartCountEl = document.getElementById('cartCount');
+    const addToCartBtn = document.getElementById('addToCart');
+
+    let cartCount = 0;
+    let currentProduct = null;
+    let currentImageIndex = 0;
+    let selectedColor = null;
+    let selectedSize = null;
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ===== Render gallery cards ===== */
+    function renderGallery(productsList){
+      galleryEl.innerHTML = '';
+      productsList.forEach(prod => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="thumb" role="img" aria-label="${prod.name}">
+            <img src="${prod.images[0]}" alt="${prod.name} front view" style="width:100%;height:100%;object-fit:cover">
+          </div>
+          <h4>${prod.name}</h4>
+          <p class="muted">${prod.subtitle}</p>
+          <div class="price-row">
+            <div class="price">€${prod.price}</div>
+            <div style="display:flex;align-items:center">
+              <div class="swatches">
+                ${prod.colors.slice(0,3).map(c=>`<span class="swatch" style="background:${c.swatchColor};width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,0.06)"></span>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn" data-id="${prod.id}" aria-label="Preview ${prod.name}">Preview</button>
+            <button class="btn primary" data-buy="${prod.id}">Quick Buy</button>
+          </div>
+        `;
+        galleryEl.appendChild(card);
+
+        // attach preview click
+        const previewBtn = card.querySelector('button[data-id]');
+        previewBtn.addEventListener('click', ()=>openProduct(prod.id));
+        const quickBuy = card.querySelector('button[data-buy]');
+        quickBuy.addEventListener('click', ()=>{ openProduct(prod.id); setTimeout(()=>document.getElementById('buyNow').click(), 250); });
+      });
+    }
+
+    renderGallery(products);
+
+    /* ===== Sorting ===== */
+    document.getElementById('sortSelect').addEventListener('change', (e)=>{
+      const val = e.target.value;
+      let list = [...products];
+      if(val === 'price-asc') list.sort((a,b)=>a.price-b.price);
+      if(val === 'price-desc') list.sort((a,b)=>b.price-a.price);
+      renderGallery(list);
+    });
+
+    /* ===== Modal logic ===== */
+    function openProduct(productId){
+      const prod = products.find(p=>p.id === productId);
+      if(!prod) return;
+      currentProduct = prod;
+      currentImageIndex = 0;
+      selectedColor = prod.colors[0];
+      selectedSize = prod.sizes[0];
+
+      // populate meta
+      modalTitle.textContent = prod.name;
+      modalSubtitle.textContent = prod.subtitle;
+      modalPrice.textContent = '€' + prod.price;
+      modalDesc.textContent = prod.desc;
+
+      // populate thumbs
+      thumbsCol.innerHTML = '';
+      prod.images.forEach((src, idx)=>{
+        const btn = document.createElement('button');
+        btn.innerHTML = `<img src="${src}" alt="${prod.name} view ${idx+1}">`;
+        if(idx === 0) btn.classList.add('active');
+        btn.addEventListener('click', ()=>{ setMainImage(idx); highlightThumb(idx); });
+        thumbsCol.appendChild(btn);
+      });
+
+      // main image
+      setMainImage(0);
+
+      // colors
+      colorOptions.innerHTML = '';
+      prod.colors.forEach((c, idx)=>{
+        const s = document.createElement('button');
+        s.className = 'swatch';
+        s.setAttribute('title', c.label);
+        s.style.background = c.swatchColor;
+        if(idx === 0) s.classList.add('selected');
+        s.addEventListener('click', ()=>{
+          document.querySelectorAll('#colorOptions .swatch').forEach(el=>el.classList.remove('selected'));
+          s.classList.add('selected');
+          selectedColor = c;
+          // optionally change main image or apply tint - for demo, we show a subtle border
+          mainImage.style.boxShadow = '0 0 0 8px rgba(0,0,0,0.00)';
+        });
+        colorOptions.appendChild(s);
+      });
+
+      // sizes
+      sizeOptions.innerHTML = '';
+      prod.sizes.forEach((size, idx)=>{
+        const b = document.createElement('button');
+        b.className = 'size-option' + (idx===0 ? ' active' : '');
+        b.textContent = size;
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#sizeOptions .size-option').forEach(el=>el.classList.remove('active'));
+          b.classList.add('active');
+          selectedSize = size;
+        });
+        sizeOptions.appendChild(b);
+      });
+
+      // show modal
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden','false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden','true');
+      document.body.style.overflow = '';
+      currentProduct = null;
+    }
+
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeModal(); });
+
+    function setMainImage(idx){
+      if(!currentProduct) return;
+      const src = currentProduct.images[idx];
+      mainImage.src = src;
+      mainImage.alt = currentProduct.name + ' view ' + (idx+1);
+      currentImageIndex = idx;
+    }
+    function highlightThumb(idx){
+      document.querySelectorAll('#thumbs button').forEach((b,i)=> {
+        b.classList.toggle('active', i===idx);
+      });
+    }
+
+    /* ===== Cart actions ===== */
+    addToCartBtn.addEventListener('click', ()=>{
+      cartCount += 1;
+      cartCountEl.textContent = cartCount;
+      // Quick visual update
+      addToCartBtn.textContent = 'Added ✓';
+      setTimeout(()=> addToCartBtn.textContent = 'Add to Cart', 900);
+    });
+
+    document.getElementById('buyNow').addEventListener('click', ()=>{
+      // For demo: show alert with the chosen configuration
+      if(!currentProduct) return;
+      alert(`Purchasing: ${currentProduct.name}\nColor: ${selectedColor.label}\nSize: ${selectedSize}\nPrice: €${currentProduct.price}\n\n(This is a demo checkout.)`);
+    });
+
+    /* Subscribe form */
+    document.getElementById('subscribeForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      document.getElementById('email').value = '';
+      alert('Thanks! ' + email + ' has been subscribed for early access.');
+    });
+
+    /* Cart open button - demo */
+    document.getElementById('cartBtn').addEventListener('click', ()=>{
+      alert('Cart demo — you have ' + cartCount + ' item(s). This is a demo.');
+    });
+
+    // Accessibility: focus trap could be added for modal (left simple here but can be extended)
+
+  </script>
+</body>
+</html>
